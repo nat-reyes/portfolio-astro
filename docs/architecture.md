@@ -16,7 +16,7 @@ src/ (Astro + Tailwind) --bun run build--> dist/ (HTML, CSS, images)
 | Framework | Astro 7, static output |
 | Styling | Tailwind CSS 4 via `@tailwindcss/vite` |
 | Types | TypeScript 6, checked by `astro check` during build |
-| Package manager | Bun (local); the CI workflow still uses npm |
+| Package manager | Bun, locally and in CI |
 | Hosting | AWS S3 + CloudFront |
 
 ## Source layout
@@ -36,7 +36,7 @@ Images imported in components go through `astro:assets` and are emitted as optim
 
 ## Build and deploy
 - `bun run build` runs `astro check` and then `astro build` into `dist/`.
-- `.github/workflows/build-and-deploy.yml` runs on every push to `main` (and to `feat/github-actions`). It builds with npm, runs `aws s3 sync --delete` into the bucket, and invalidates CloudFront.
+- `.github/workflows/build-and-deploy.yml` builds every PR to `main` without deploying. On push to `main` it also loads the AWS keys, runs `aws s3 sync --delete` into the bucket, and invalidates CloudFront. Install uses `bun install --frozen-lockfile`; actions are pinned to commit SHAs.
 - `policy.json` is the S3 bucket policy (public read).
 - Known gaps in the pipeline are tracked in #11 and listed in `SECURITY.md`.
 

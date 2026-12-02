@@ -17,8 +17,5 @@ This is a static site with no backend, no user accounts and no forms. The parts 
 
 ## Known gaps
 Tracked in #11:
-- The deploy uses long-lived AWS access keys instead of a GitHub OIDC role.
-- `aws-actions/configure-aws-credentials` is on v1, which is deprecated.
-- The workflow also deploys from the `feat/github-actions` branch, not only from `main`.
-- CI runs `npm install` without a lockfile, so transitive dependencies are not pinned in the deploy build.
+- The deploy uses long-lived AWS access keys instead of a GitHub OIDC role. Mitigation: the keys are loaded only after install and build, and only on push to `main`.
 - The bucket policy allows public `s3:GetObject`. CloudFront Origin Access Control would keep the bucket private.
