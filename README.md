@@ -1,45 +1,51 @@
-# Astro Starter Kit: Basics
+# portfolio-astro
+
+Personal portfolio built with Astro 7 and Tailwind CSS 4. Static output, hosted on AWS S3 behind CloudFront.
+
+## Requirements
+
+- Node from `.nvmrc` (`nvm use`). Astro 7 needs Node >= 22.23.4.
+- [Bun](https://bun.sh) as package manager and script runner.
+
+## Development
 
 ```sh
-npm create astro@latest -- --template basics
+nvm use
+bun install
+bun run dev       # http://localhost:4321
 ```
-## 🚀 Project Structure
 
-Inside of your Astro project, you'll see the following folders and files:
+| Script | What it does |
+| --- | --- |
+| `bun run dev` | Dev server with hot reload |
+| `bun run build` | `astro check` (types) then static build to `dist/` |
+| `bun run preview` | Serve `dist/` locally |
+
+Dependencies are pinned to exact versions; add new ones with `bun add --exact`.
+
+## Project structure
 
 ```text
-/
-├── public/
-│   └── favicon.svg
-├── src/
-│   ├── components/
-│   │   └── Card.astro
-│   ├── layouts/
-│   │   └── Layout.astro
-│   └── pages/
-│       └── index.astro
-└── package.json
+src/
+├── components/   # Astro components
+├── icons/        # SVG icon components
+├── layouts/      # Page layout
+├── pages/        # Routes (index.astro)
+├── styles/       # global.css: Tailwind entry and @theme tokens
+└── constants.js  # Education and volunteering data
+public/           # Static files served from the site root (/pin.png, /web.png)
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+Tailwind is wired through `@tailwindcss/vite` in `astro.config.mjs`. Theme customisation (for example the `xs` breakpoint) lives in `src/styles/global.css` under `@theme`; there is no `tailwind.config` file.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Deploy
 
-Any static assets, like images, can be placed in the `public/` directory.
+Build, then sync `dist/` to the S3 bucket and invalidate the CloudFront cache:
 
-## 🧞 Commands
+```sh
+bun run build
+aws s3 sync dist s3://<bucket-name>
+aws cloudfront create-invalidation --distribution-id <distribution-id> --paths "/*"
+```
 
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+The bucket policy is in `policy.json`.

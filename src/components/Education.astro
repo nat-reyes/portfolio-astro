@@ -2,6 +2,16 @@
 import Link from "../icons/Link.astro"
 import LinkButton from "../components/LinkButton.astro"
 import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+    data: {
+        title: string
+        certifiedByIcon: ImageMetadata
+        tags: { name: string; class: string }[]
+        link?: string
+    }[]
+}
 ---
 
 <div class="grid grid-cols-2 gap-4 px-2">
